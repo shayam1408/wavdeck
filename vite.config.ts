@@ -52,7 +52,13 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,ttf,webmanifest}'],
+        // Precache app shell + ONLY the bundled CC0 demo pack under /demo/.
+        // Arbitrary user audio files are NEVER cached by Workbox (they live in IndexedDB).
+        globPatterns: [
+          '**/*.{js,css,html,svg,png,ico,woff,woff2,ttf,webmanifest}',
+          'demo/*.m4a',
+          'demo/*.json',
+        ],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/manifest$/, /^\/audio\//, /^\/sync\//],
         cleanupOutdatedCaches: true,

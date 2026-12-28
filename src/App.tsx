@@ -12,13 +12,14 @@ import {
 import { getAudioEngine } from './core/audio/audioEngine';
 import { radioPlayer, type RadioPlayerSnapshot } from './core/radio/radioService';
 import { FILE_INPUT_ACCEPT, isLikelyIOSDevice } from './core/import/fileValidation';
-import { loadDemoTracksIntoLibrary } from './core/import/demoTrackGenerator';
+import { loadBundledDemoLibrary } from './core/library/demoLibrary';
+import { markOnboardingCompleted } from './core/onboarding/onboardingState';
 import { importController } from './core/import/importEngine';
 import { attachDatabaseSafetyListeners } from './db/database';
 import { getAllPlaylistSummaries } from './db/playlistsRepo';
 import {
   clearEntireLibrary,
-  deleteTestTracks,
+  deleteDemoTracks,
   deleteTrack,
   getAllTracks,
   getCommittedLibraryStats,
@@ -177,6 +178,7 @@ export function App() {
     const files = Array.from(e.target.files ?? []);
     e.target.value = '';
     if (files.length === 0) return;
+    markOnboardingCompleted();
     void importController.start(files);
   };
 
@@ -185,8 +187,18 @@ export function App() {
       notify('An import is already in progress.');
       return;
     }
-    notify('Generating 3 offline test tracks…');
-    await loadDemoTracksIntoLibrary();
+    markOnboardingCompleted();
+    notify('Loading offline CC0 demo library…');
+    try {
+      const res = await loadBundledDemoLibrary();
+      if (res.importedCount > 0) {
+        notify(`Loaded ${res.importedCount} demo track${res.importedCount === 1 ? '' : 's'} (CC0-1.0).`);
+      } else {
+        notify('Demo library is already loaded on this device.');
+      }
+    } catch {
+      notify('Could not load demo tracks right now.');
+    }
   }, [notify]);
 
   const handleConfirmDeleteTrack = async () => {
@@ -199,12 +211,12 @@ export function App() {
   };
 
   const handleRemoveTestTracks = useCallback(async () => {
-    const removedIds = await deleteTestTracks();
+    const removedIds = await deleteDemoTracks();
     if (removedIds.length > 0) {
       engine.handleTracksDeleted(removedIds);
-      notify(`Removed ${removedIds.length} test ${removedIds.length === 1 ? 'track' : 'tracks'}`);
+      notify(`Cleared ${removedIds.length} demo ${removedIds.length === 1 ? 'track' : 'tracks'}`);
     } else {
-      notify('No test tracks found on this device');
+      notify('No demo tracks found on this device');
     }
   }, [engine, notify]);
 

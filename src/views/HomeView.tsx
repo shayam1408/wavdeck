@@ -14,7 +14,12 @@ import {
   Upload,
 } from 'lucide-react';
 import { getAudioEngine } from '../core/audio/audioEngine';
+import { splitPersonalAndDemoTracks } from '../core/library/demoLibrary';
 import { buildOfflineStations, getArtistsFromTracks } from '../core/library/smartCollections';
+import {
+  markOnboardingCompleted,
+  shouldShowFirstVisitWelcome,
+} from '../core/onboarding/onboardingState';
 import type { PlaylistSummary } from '../db/playlistsRepo';
 import { useArtworkPalette } from '../hooks/useArtworkPalette';
 import { usePlayerSnapshot } from '../hooks/usePlayer';
@@ -170,27 +175,91 @@ export function HomeView({
     return items.slice(0, 6);
   }, [favorites, playlists, recentlyPlayed, recentlyAdded, player.currentTrackId, player.sourceContext, engine, onOpenPlaylist]);
 
-  // Empty library state
+  // Check genuinely new user vs returning user who deleted their tracks
+  const showFirstVisitWelcome = shouldShowFirstVisitWelcome({
+    trackCount: tracks.length,
+    playlistCount: playlists.length,
+    hasActiveOrPreviousSession: Boolean(player.currentTrackId || player.previousSession),
+  });
+  const { personal: personalTracks, demo: demoTracks } = useMemo(
+    () => splitPersonalAndDemoTracks(tracks),
+    [tracks],
+  );
+
+  // Empty library state (First-Visit Welcome for genuinely new users, concise empty card otherwise)
   if (tracks.length === 0) {
+    if (showFirstVisitWelcome) {
+      return (
+        <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-16 text-center">
+          <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-[var(--nox-border)] bg-[var(--nox-surface)] shadow-xl">
+            <WavdeckLogo size={44} />
+          </div>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--nox-accent)]">
+            Welcome to Wavdeck
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--nox-text-primary)]">
+            Your music, truly offline.
+          </h1>
+          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[var(--nox-text-secondary)]">
+            A private local-first audio player with 5 bespoke visual decks, workout intervals, synced `.lrc` lyrics, and zero tracking. Audio files stay strictly on this device.
+          </p>
+
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--nox-border)] bg-[var(--nox-surface)] px-3.5 py-1.5 text-xs text-[var(--nox-text-secondary)] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[var(--nox-accent)]" />
+            {personalTracks.length} personal · {demoTracks.length} demo ready offline
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              disabled={isImporting}
+              onClick={() => {
+                markOnboardingCompleted();
+                onLoadTestTracks();
+              }}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--nox-accent)] px-6 text-sm font-semibold text-[var(--nox-text-on-accent)] hover:bg-[var(--nox-accent-hover)] transition-colors"
+            >
+              <Disc3 size={17} />
+              Explore Demo Library
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                markOnboardingCompleted();
+                onTriggerImportFiles();
+              }}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[var(--nox-border-strong)] bg-[var(--nox-surface)] px-6 text-sm font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)] transition-colors"
+            >
+              <Upload size={17} />
+              Import Your Music
+            </button>
+          </div>
+          <p className="mt-4 max-w-sm text-[11px] text-[var(--nox-text-muted)]">
+            Demo tracks are 4 original Wavdeck compositions released under CC0-1.0, kept isolated from your Replay stats, and removable in one tap from Settings.
+          </p>
+        </div>
+      );
+    }
+
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-20 text-center">
-        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--nox-surface)] border border-[var(--nox-border)]">
+        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--nox-border)] bg-[var(--nox-surface)]">
           <WavdeckLogo size={38} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--nox-text-primary)]">
-          Your music, offline.
+          Library empty
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--nox-text-secondary)]">
-          Import audio files from this device or sync from your laptop in Settings to start listening.
+          0 tracks ready offline. Import MP3, M4A, WAV, or FLAC files anytime, or try the isolated CC0 demo pack.
         </p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={onTriggerImportFiles}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--nox-accent)] px-6 text-sm font-semibold text-[var(--nox-text-on-accent)] hover:bg-[var(--nox-accent-hover)] transition-colors"
           >
             <Upload size={17} />
-            Import Music
+            Import Your Music
           </button>
           <button
             type="button"
@@ -199,17 +268,9 @@ export function HomeView({
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--nox-surface-tile)] px-5 text-sm font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)] transition-colors"
           >
             <Disc3 size={16} className="text-[var(--nox-accent)]" />
-            Load 3 Test Tracks
+            Explore Demo Library
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('settings')}
-          className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--nox-text-muted)] hover:text-[var(--nox-text-primary)]"
-        >
-          <Settings size={13} />
-          Sync from Laptop in Settings
-        </button>
       </div>
     );
   }

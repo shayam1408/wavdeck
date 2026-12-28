@@ -6,6 +6,8 @@ import type {
   Track,
 } from '../types/domain';
 import { playlistTrackKey } from '../utils/ids';
+import { isDemoTrack } from '../core/library/demoLibrary';
+import { deleteTrackExtrasForIds } from '../core/library/trackExtras';
 
 /**
  * Metadata-only track listing. NEVER touches `audioFiles` Blobs.
@@ -241,21 +243,31 @@ export async function deleteTracksByIds(
 }
 
 /**
- * Deletes only synthetic offline test tracks ("Wavdeck Test Lab" / legacy "NOX Test Lab").
- * Never deletes real user-imported songs.
+ * Deletes ONLY demo/test tracks (matching `isDemo`, `origin === 'demo'`, or legacy
+ * synthetic artist names), their audio Blobs, artwork, playlist memberships, and extras.
+ * Never touches personal user-imported songs.
+ */
+export async function deleteDemoTracks(
+  database: NoxDatabase = db,
+): Promise<string[]> {
+  const allTracks = await database.tracks.toArray();
+  const ids = allTracks
+    .filter((t) => isDemoTrack(t))
+    .map((t) => t.id);
+  if (ids.length > 0) {
+    await deleteTracksByIds(ids, database);
+    deleteTrackExtrasForIds(ids);
+  }
+  return ids;
+}
+
+/**
+ * Legacy alias preserved for backwards compatibility.
  */
 export async function deleteTestTracks(
   database: NoxDatabase = db,
 ): Promise<string[]> {
-  const testArtists = new Set(['Wavdeck Test Lab', 'NOX Test Lab']);
-  const allTracks = await database.tracks.toArray();
-  const ids = allTracks
-    .filter((t) => testArtists.has(t.artist))
-    .map((t) => t.id);
-  if (ids.length > 0) {
-    await deleteTracksByIds(ids, database);
-  }
-  return ids;
+  return deleteDemoTracks(database);
 }
 
 /**

@@ -1,7 +1,7 @@
 {
   "name": "nox",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.5.0",
   "type": "module",
   "description": "NOX — Offline-first personal music library and playback PWA",
   "scripts": {

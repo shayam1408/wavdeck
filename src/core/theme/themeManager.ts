@@ -16,9 +16,9 @@ export interface ThemeDefinition {
 export const THEMES: ThemeDefinition[] = [
   {
     id: 'spotify',
-    name: 'Spotify 1:1',
+    name: 'Pulse Flow',
     subtitle: 'Dynamic Wash',
-    tagline: '2×3 quick picks, palette-tinted pill player, 3-pane desktop shell.',
+    tagline: 'Compact quick picks, palette-tinted pill player, 3-pane desktop shell.',
     swatchBg: '#121212',
     swatchSurface: '#282828',
     swatchAccent: '#1DB954',
@@ -26,7 +26,7 @@ export const THEMES: ThemeDefinition[] = [
   },
   {
     id: 'apple',
-    name: 'Apple Music 1:1',
+    name: 'Crimson Glass',
     subtitle: 'Liquid Glass',
     tagline: 'Floating glass capsule bar, drifting mesh backdrop, pop-scale artwork.',
     swatchBg: '#0b0e14',
@@ -36,7 +36,7 @@ export const THEMES: ThemeDefinition[] = [
   },
   {
     id: 'batman',
-    name: 'Wayne Tactical HUD',
+    name: 'Night Ops',
     subtitle: 'Pure OLED',
     tagline: 'True #000000 carbon grid, corner reticles, telemetry & segmented rail.',
     swatchBg: '#000000',
@@ -46,7 +46,7 @@ export const THEMES: ThemeDefinition[] = [
   },
   {
     id: 'vinyl',
-    name: 'Analog Vinyl',
+    name: 'Analog Atelier',
     subtitle: 'Turntable Deck',
     tagline: 'Warm espresso charcoal, brushed brass, spinning platter & animated tonearm.',
     swatchBg: '#11100f',
@@ -56,7 +56,7 @@ export const THEMES: ThemeDefinition[] = [
   },
   {
     id: 'cassette',
-    name: 'Hi-Res Cassette',
+    name: 'Tape Studio',
     subtitle: 'Portable Deck',
     tagline: 'Anodized gunmetal, signal orange, transparent shell & dual spinning reels.',
     swatchBg: '#141517',

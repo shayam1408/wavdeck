@@ -41,6 +41,11 @@ export interface Track {
   fingerprint: string;
   /** Full file SHA-256 hex digest (set during Tailscale sync or lazy hash backfill) */
   sha256?: string;
+  /** Optional non-indexed demo isolation & provenance metadata (Dexie v2 compatible) */
+  isDemo?: boolean;
+  origin?: 'demo' | 'user';
+  license?: string;
+  provenance?: string;
   hasArtwork: boolean;
   artworkId: string | null;
   sourceModifiedAt: number | null;
@@ -86,12 +91,30 @@ export interface ArtworkRecord {
   byteSize: number;
 }
 
+export interface MissingPlaylistTrack {
+  originalTrackId: string;
+  position: number;
+  sha256?: string;
+  title: string;
+  artist: string;
+  album?: string;
+  duration?: number;
+  dropTimeSec?: number;
+  moods?: string[];
+  lyrics?: string;
+}
+
 export interface Playlist {
   id: string;
   name: string;
   coverArtworkId: string | null;
   createdAt: number;
   updatedAt: number;
+  /**
+   * Optional preserved metadata for restored playlist entries whose audio file
+   * is not yet present locally (Dexie v2 compatible, zero fake audio rows).
+   */
+  missingTracks?: MissingPlaylistTrack[];
 }
 
 export interface PlaylistTrack {

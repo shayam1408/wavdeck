@@ -39,7 +39,7 @@ const PALETTES: Record<ThemeId, CardPalette> = {
     accent: '#e2e8f0',
     text: '#f4f4f5',
     muted: '#94a3b8',
-    badge: 'WAYNE TELEMETRY // LOCAL',
+    badge: 'NIGHT OPS // LOCAL',
   },
   vinyl: {
     bgTop: '#2a2217',
@@ -48,7 +48,7 @@ const PALETTES: Record<ThemeId, CardPalette> = {
     accent: '#e5a952',
     text: '#f6f1e9',
     muted: '#b9ad9b',
-    badge: 'ANALOG SIDE A REPLAY',
+    badge: 'ANALOG ATELIER REPLAY',
   },
   cassette: {
     bgTop: '#26211d',
@@ -57,7 +57,7 @@ const PALETTES: Record<ThemeId, CardPalette> = {
     accent: '#ff5a1f',
     text: '#f4f2ec',
     muted: '#a8a69e',
-    badge: 'HI-RES CASSETTE REPLAY',
+    badge: 'TAPE STUDIO REPLAY',
   },
 };
 

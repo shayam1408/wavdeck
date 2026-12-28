@@ -225,7 +225,7 @@ export function NowPlayingSheet({
                 : theme === 'vinyl'
                   ? '33⅓ RPM · SIDE A'
                   : theme === 'cassette'
-                    ? 'HI-RES CASSETTE · SIDE A'
+                    ? 'TAPE STUDIO · SIDE A'
                     : 'Playing From'}
             </p>
             <p className={`truncate text-xs font-semibold text-white/90 ${theme === 'vinyl' ? 'nox-editorial-serif text-sm font-normal' : ''}`}>

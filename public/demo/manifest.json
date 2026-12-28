@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "packName": "Wavdeck Original Demo Pack",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "provenance": "Original procedural composition authored and synthesized for Wavdeck. Zero third-party samples. Released under CC0 1.0 Universal (Public Domain Dedication).",
+  "tracks": [
+    {
+      "file": "/demo/01-midnight-chord.m4a",
+      "filename": "01-midnight-chord.m4a",
+      "title": "Midnight Chord Pad",
+      "artist": "Wavdeck Originals",
+      "album": "Offline Demo Pack (CC0)",
+      "genre": "Ambient",
+      "trackNumber": 1,
+      "duration": 36,
+      "size": 305414,
+      "sha256": "10b57b48e2dd1b98eb512405833ab25969f604d18d8ba84c7b58a78ff39004d4",
+      "license": "CC0-1.0",
+      "provenance": "Original procedural composition authored and synthesized for Wavdeck. Zero third-party samples. Released under CC0 1.0 Universal (Public Domain Dedication)."
+    },
+    {
+      "file": "/demo/02-lofi-pulse.m4a",
+      "filename": "02-lofi-pulse.m4a",
+      "title": "Lo-Fi Pulse",
+      "artist": "Wavdeck Originals",
+      "album": "Offline Demo Pack (CC0)",
+      "genre": "Lo-Fi",
+      "trackNumber": 2,
+      "duration": 32,
+      "size": 272569,
+      "sha256": "c05eaa2df32a29e5f63da8151d5c9de4fea4b8744abd8cf9dc698c64733122bf",
+      "license": "CC0-1.0",
+      "provenance": "Original procedural composition authored and synthesized for Wavdeck. Zero third-party samples. Released under CC0 1.0 Universal (Public Domain Dedication)."
+    },
+    {
+      "file": "/demo/03-warm-arpeggio.m4a",
+      "filename": "03-warm-arpeggio.m4a",
+      "title": "Warm Synth Arpeggio",
+      "artist": "Wavdeck Originals",
+      "album": "Offline Demo Pack (CC0)",
+      "genre": "Synth",
+      "trackNumber": 3,
+      "duration": 34,
+      "size": 290782,
+      "sha256": "ac28c7c51e99da926fdb7e70059c21c725ee3bdd6d7f0058b9c084ab8adec3d1",
+      "license": "CC0-1.0",
+      "provenance": "Original procedural composition authored and synthesized for Wavdeck. Zero third-party samples. Released under CC0 1.0 Universal (Public Domain Dedication)."
+    },
+    {
+      "file": "/demo/04-quiet-horizon.m4a",
+      "filename": "04-quiet-horizon.m4a",
+      "title": "Quiet Horizon",
+      "artist": "Wavdeck Originals",
+      "album": "Offline Demo Pack (CC0)",
+      "genre": "Chill",
+      "trackNumber": 4,
+      "duration": 38,
+      "size": 322368,
+      "sha256": "f8c5dbcb067108586e3ef4b3515fd6c3e417c3169bf50dff8c83a78a0b07433c",
+      "license": "CC0-1.0",
+      "provenance": "Original procedural composition authored and synthesized for Wavdeck. Zero third-party samples. Released under CC0 1.0 Universal (Public Domain Dedication)."
+    }
+  ]
+}

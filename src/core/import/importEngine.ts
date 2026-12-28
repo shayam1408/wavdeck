@@ -158,6 +158,8 @@ export interface ImportOptions {
   checkStorageSpace?: (fileSize: number) => Promise<boolean>;
   /** Optional map of buildFileKey(file) -> verified full SHA-256 hex digest (used by sync) */
   sha256ByFileKey?: Map<string, string>;
+  /** Optional non-indexed provenance/demo fields applied to every committed track in this batch. */
+  defaultTrackExtras?: Pick<Track, 'isDemo' | 'origin' | 'license' | 'provenance'>;
   signal?: AbortSignal;
   waitIfPaused?: () => Promise<void>;
   onProgress?: (job: ImportJob) => void;
@@ -178,6 +180,7 @@ export async function runImportBatch(
     persistJob = (job) => saveImportJob(job, database),
     checkStorageSpace = hasEstimatedSpaceForFile,
     sha256ByFileKey,
+    defaultTrackExtras,
     signal,
     waitIfPaused,
     onProgress,
@@ -392,6 +395,7 @@ export async function runImportBatch(
         isFavorite: 0,
         fingerprint,
         ...(knownSha256 ? { sha256: knownSha256 } : {}),
+        ...(defaultTrackExtras ?? {}),
         hasArtwork: artworkRecord !== null,
         artworkId: artworkRecord ? artworkRecord.id : null,
         sourceModifiedAt: file.lastModified || null,

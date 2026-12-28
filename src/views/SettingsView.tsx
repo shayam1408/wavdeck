@@ -7,6 +7,7 @@ import {
   Clock,
   Copy,
   Disc3,
+  FileJson,
   Flame,
   HardDrive,
   Info,
@@ -45,6 +46,8 @@ import {
   loadSavedTheme,
   THEMES,
 } from '../core/theme/themeManager';
+import { splitPersonalAndDemoTracks } from '../core/library/demoLibrary';
+import { WAVDECK_VERSION } from '../core/version';
 import { getRecentImportJobs } from '../db/stateRepo';
 import {
   verifyLibraryIntegrity,
@@ -64,9 +67,8 @@ import type {
 import { formatBytes, formatRelativeTime, pluralize } from '../utils/format';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { WavdeckLogo } from '../components/common/WavdeckLogo';
+import { BackupRestoreModal } from '../components/settings/BackupRestoreModal';
 import { SyncModal } from '../components/sync/SyncModal';
-
-const TEST_TRACK_ARTISTS = new Set(['Wavdeck Test Lab', 'NOX Test Lab']);
 
 interface SettingsViewProps {
   pwa: PwaUpdateState;
@@ -113,6 +115,8 @@ export function SettingsView({
   const [confirmClearLibrary, setConfirmClearLibrary] = useState(false);
   const [showAllStorageTracks, setShowAllStorageTracks] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [pcSyncOpen, setPcSyncOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState<ThemeId>(() => loadSavedTheme());
 
   // Collapsed accordions (Advanced & Diagnostics stays tucked cleanly at bottom)
@@ -215,10 +219,11 @@ export function SettingsView({
   const displayedStorageTracks = showAllStorageTracks
     ? largestTracks
     : largestTracks.slice(0, 6);
-  const testTrackCount = useMemo(
-    () => tracks.filter((t) => TEST_TRACK_ARTISTS.has(t.artist)).length,
+  const { personal: personalTracks, demo: demoTracks } = useMemo(
+    () => splitPersonalAndDemoTracks(tracks),
     [tracks],
   );
+  const testTrackCount = demoTracks.length;
 
   const formatSupport = useMemo(() => getAudioFormatSupport(), []);
   const mediaSessionSupported = useMemo(() => isMediaSessionSupported(), []);
@@ -278,7 +283,7 @@ export function SettingsView({
             <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-[var(--nox-text-secondary)]">
               <WavdeckLogo size={14} animated={player.status === 'playing' || player.status === 'loading'} />
               <span className="font-semibold text-[var(--nox-text-primary)]">Wavdeck</span>
-              <span className="font-mono text-[10px] text-[var(--nox-text-muted)]">v1.0</span>
+              <span className="font-mono text-[10px] text-[var(--nox-text-muted)]">v{WAVDECK_VERSION}</span>
               <span aria-hidden="true">·</span>
               <span>Offline-first audio player</span>
             </p>
@@ -463,36 +468,59 @@ export function SettingsView({
         </div>
       </section>
 
-      {/* 2. Sync from Laptop & Import Audio */}
+      {/* 2. Import Music, Demo Pack & Metadata Backup (public-friendly, zero server jargon) */}
       <section className="nox-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[var(--nox-text-primary)]">
-              Sync & Import Music
+              Library, Demo Pack &amp; Backup
             </h2>
             <p className="mt-0.5 text-xs text-[var(--nox-text-secondary)]">
-              Pull your collection wirelessly from your laptop or import MP3, M4A, WAV, and FLAC files directly.
+              Import MP3, M4A, WAV, or FLAC files locally, try the CC0 demo pack, or export a privacy-first metadata backup.
             </p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2.5">
           <button
             type="button"
-            onClick={() => setSyncModalOpen(true)}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--nox-accent)] px-4 text-xs font-semibold text-[var(--nox-text-on-accent)] hover:bg-[var(--nox-accent-hover)] transition-colors active:scale-[0.98]"
-          >
-            <Laptop size={15} />
-            Sync from Laptop
-          </button>
-          <button
-            type="button"
             onClick={onTriggerImportFiles}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--nox-border-strong)] bg-[var(--nox-bg-elevated)] px-4 text-xs font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)] transition-colors active:scale-[0.98]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--nox-accent)] px-4 text-xs font-semibold text-[var(--nox-text-on-accent)] hover:bg-[var(--nox-accent-hover)] transition-colors active:scale-[0.98]"
           >
             <Upload size={15} />
             Import Audio Files
           </button>
+          <button
+            type="button"
+            onClick={() => setBackupModalOpen(true)}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--nox-border-strong)] bg-[var(--nox-bg-elevated)] px-4 text-xs font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)] transition-colors active:scale-[0.98]"
+          >
+            <FileJson size={15} className="text-[var(--nox-accent)]" />
+            Backup &amp; Restore (JSON)
+          </button>
+          <button
+            type="button"
+            disabled={isImporting}
+            onClick={onLoadTestTracks}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--nox-border)] bg-[var(--nox-bg-elevated)] px-4 text-xs font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)] transition-colors"
+          >
+            <Disc3 size={15} className="text-[var(--nox-accent)]" />
+            Explore Demo Library
+          </button>
+          {testTrackCount > 0 && (
+            <button
+              type="button"
+              disabled={isImporting}
+              onClick={() => setConfirmRemoveTest(true)}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--nox-border)] bg-[var(--nox-bg-elevated)] px-3.5 text-xs font-medium text-[var(--nox-danger)] hover:bg-[var(--nox-danger-soft)] transition-colors"
+            >
+              <Trash2 size={14} />
+              Clear Demo Tracks ({testTrackCount})
+            </button>
+          )}
         </div>
+        <p className="mt-2.5 text-[11px] text-[var(--nox-text-muted)]">
+          Clearing demo tracks removes them from your IndexedDB library, playlists, and extras only (never touches personal tracks). Static bundled CC0 demo assets may remain in the app&apos;s service-worker cache for offline access.
+        </p>
       </section>
 
       {/* 3. Offline Replay Stats & Clean Storage Summary */}
@@ -502,12 +530,11 @@ export function SettingsView({
             <HardDrive size={17} className="text-[var(--nox-accent)]" />
             <div>
               <h2 className="text-sm font-semibold text-[var(--nox-text-primary)]">
-                Offline Library & Replay
+                Offline Library &amp; Replay
               </h2>
               <p className="text-xs text-[var(--nox-text-secondary)] tabular-nums">
-                {storage
-                  ? `${pluralize(storage.committedTrackCount, 'track')} saved · ${formatBytes(storage.committedAudioBytes)}`
-                  : `${pluralize(tracks.length, 'track')} saved`}
+                {`${pluralize(personalTracks.length, 'personal track')} · ${testTrackCount} demo`}
+                {storage ? ` · ${formatBytes(storage.committedAudioBytes)}` : ''}
               </p>
             </div>
           </div>
@@ -591,7 +618,50 @@ export function SettingsView({
         )}
       </section>
 
-      {/* 4. Advanced & Diagnostics (collapsed consumer-clean accordion at bottom) */}
+      {/* 4. Advanced / Local PC Sync (optional Windows + Tailscale companion tucked cleanly away) */}
+      <section className="nox-card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setPcSyncOpen((v) => !v)}
+          aria-expanded={pcSyncOpen}
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[var(--nox-surface-hover)] transition-colors"
+        >
+          <div className="flex items-center gap-2.5">
+            <Laptop size={16} className="text-[var(--nox-text-muted)]" />
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--nox-text-primary)]">
+                Advanced / Local PC Sync
+              </h2>
+              <p className="text-[11px] text-[var(--nox-text-muted)]">
+                Optional personal Windows / Tailscale companion &amp; Exportify CSV Auto-Pilot
+              </p>
+            </div>
+          </div>
+          {pcSyncOpen ? (
+            <ChevronUp size={17} className="text-[var(--nox-text-muted)]" />
+          ) : (
+            <ChevronDown size={17} className="text-[var(--nox-text-muted)]" />
+          )}
+        </button>
+
+        {pcSyncOpen && (
+          <div className="space-y-3 border-t border-[var(--nox-border)] px-5 py-4">
+            <p className="text-xs leading-relaxed text-[var(--nox-text-secondary)]">
+              Not required for normal use. If you self-host Wavdeck&apos;s optional Python companion (`wavdeck_server.py`) on your Windows PC over Tailscale HTTPS, open the sync bridge below to transfer personal files or run Auto-Pilot CSV batches. Sync URLs and tokens are never included in metadata backups.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSyncModalOpen(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[var(--nox-accent)] px-4 text-xs font-semibold text-[var(--nox-text-on-accent)] hover:bg-[var(--nox-accent-hover)] transition-colors"
+            >
+              <Laptop size={15} />
+              Open Sync from Laptop Bridge
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* 5. Advanced & Diagnostics (collapsed consumer-clean accordion at bottom) */}
       <section className="nox-card overflow-hidden">
         <button
           type="button"
@@ -752,7 +822,7 @@ export function SettingsView({
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--nox-border)] bg-[var(--nox-bg-elevated)] px-3 text-xs font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)]"
                 >
                   <Disc3 size={13} className="text-[var(--nox-accent)]" />
-                  Load 3 Test Tracks
+                  Explore Demo Library
                 </button>
                 <button
                   type="button"
@@ -761,7 +831,7 @@ export function SettingsView({
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--nox-border)] bg-[var(--nox-bg-elevated)] px-3 text-xs font-medium text-[var(--nox-text-primary)] hover:bg-[var(--nox-surface-hover)]"
                 >
                   <Trash2 size={13} className="text-[var(--nox-accent)]" />
-                  Remove Test Tracks{testTrackCount > 0 ? ` (${testTrackCount})` : ''}
+                  Clear Demo Tracks{testTrackCount > 0 ? ` (${testTrackCount})` : ''}
                 </button>
                 <button
                   type="button"
@@ -1021,15 +1091,24 @@ export function SettingsView({
 
       <ConfirmDialog
         open={confirmRemoveTest}
-        title="Remove test tracks?"
-        message={`This removes ${testTrackCount} synthetic ${testTrackCount === 1 ? 'track' : 'tracks'} from "Wavdeck Test Lab" / "NOX Test Lab" out of this device's offline storage. Your real imported music will not be touched.`}
-        confirmLabel="Remove Test Tracks"
+        title="Clear demo tracks?"
+        message={`This removes ${testTrackCount} isolated CC0 demo ${testTrackCount === 1 ? 'track' : 'tracks'} from your IndexedDB library, playlist references, artwork, and track extras. Your personal imported music will NOT be touched. (Static demo assets may remain in the app's service-worker cache.)`}
+        confirmLabel="Clear Demo Tracks"
         destructive
         onConfirm={() => {
           setConfirmRemoveTest(false);
           void onRemoveTestTracks();
         }}
         onCancel={() => setConfirmRemoveTest(false)}
+      />
+
+      <BackupRestoreModal
+        open={backupModalOpen}
+        onClose={() => {
+          setBackupModalOpen(false);
+          void refreshStorage();
+        }}
+        onNotify={onNotify}
       />
 
       <SyncModal

@@ -189,7 +189,13 @@ export function PlaylistsView({
               </h1>
             )}
             <p className="mt-0.5 text-xs text-[var(--nox-text-secondary)] tabular-nums">
-              {pluralize(playlistTracks.length, 'track')} ·{' '}
+              {pluralize(playlistTracks.length, 'track')} available
+              {activePlaylist.missingTracks && activePlaylist.missingTracks.length > 0 && (
+                <span className="ml-1.5 text-[var(--nox-accent)]">
+                  · {activePlaylist.missingTracks.length} missing offline
+                </span>
+              )}
+              {' · '}
               {formatDuration(playlistTracks.reduce((sum, t) => sum + t.duration, 0))}
             </p>
 
@@ -259,7 +265,8 @@ export function PlaylistsView({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto pb-4 md:pb-8">
-          {playlistTracks.length === 0 ? (
+          {playlistTracks.length === 0 &&
+          (!activePlaylist.missingTracks || activePlaylist.missingTracks.length === 0) ? (
             <div className="nox-card py-12 text-center">
               <p className="text-sm font-medium text-[var(--nox-text-secondary)]">
                 This playlist has no tracks yet.
@@ -270,62 +277,118 @@ export function PlaylistsView({
             </div>
           ) : (
             <div className="space-y-1">
-              {playlistTracks.map((track, idx) => {
-                const rowKey = `${activePlaylist.id}-${track.id}-${idx}`;
-                return (
-                  <div key={rowKey} className="h-[64px]">
-                    <TrackRow
-                      track={track}
-                      index={idx}
-                      rowKey={rowKey}
-                      isActive={track.id === player.currentTrackId}
-                      isPlaying={isPlaying}
-                      showIndex
-                      menuOpen={openMenuKey === rowKey}
-                      onToggleMenu={setOpenMenuKey}
-                      canMoveUp={idx > 0}
-                      canMoveDown={idx < playlistTracks.length - 1}
-                      actions={{
-                        onPlay: () =>
-                          void engine.playQueue(
-                            playlistTracks.map((t) => t.id),
-                            idx,
-                            {
-                              type: 'playlist',
-                              id: activePlaylist.id,
-                              label: activePlaylist.name,
-                            },
-                          ),
-                        onToggleFavorite: (t) => {
-                          void toggleTrackFavorite(t.id).then((next) => {
-                            if (next !== null) {
-                              engine.refreshCurrentTrack({ ...t, isFavorite: next });
-                            }
-                          });
-                        },
-                        onPlayNext: (t) => {
-                          engine.enqueueNext(t.id);
-                          onNotify(`Queued "${t.title}" to play next`);
-                        },
-                        onAddToQueue: (t) => {
-                          engine.enqueueEnd(t.id);
-                          onNotify(`Added "${t.title}" to queue`);
-                        },
-                        onAddToPlaylist,
-                        onMoveUp: () =>
-                          void reorderPlaylistTracks(activePlaylist.id, idx, idx - 1),
-                        onMoveDown: () =>
-                          void reorderPlaylistTracks(activePlaylist.id, idx, idx + 1),
-                        onRemoveFromPlaylist: () =>
-                          void removeTrackFromPlaylist(activePlaylist.id, track.id).then(() =>
-                            onNotify(`Removed "${track.title}" from ${activePlaylist.name}`),
-                          ),
-                        onDelete: onRequestDeleteTrack,
-                      }}
-                    />
-                  </div>
+              {(() => {
+                // Interleave playable tracks with preserved missing-audio metadata entries
+                // in original positions. Missing rows are disabled & strictly excluded from playback/shuffle.
+                const missingSorted = [...(activePlaylist.missingTracks ?? [])].sort(
+                  (a, b) => a.position - b.position,
                 );
-              })}
+                const rows: Array<
+                  | { kind: 'playable'; track: Track; playIdx: number; orderPos: number }
+                  | { kind: 'missing'; missing: (typeof missingSorted)[number]; orderPos: number }
+                > = [];
+
+                let mPtr = 0;
+                for (let idx = 0; idx < playlistTracks.length; idx++) {
+                  while (mPtr < missingSorted.length && missingSorted[mPtr]!.position <= idx) {
+                    const m = missingSorted[mPtr++]!;
+                    rows.push({ kind: 'missing', missing: m, orderPos: m.position });
+                  }
+                  rows.push({
+                    kind: 'playable',
+                    track: playlistTracks[idx]!,
+                    playIdx: idx,
+                    orderPos: idx,
+                  });
+                }
+                while (mPtr < missingSorted.length) {
+                  const m = missingSorted[mPtr++]!;
+                  rows.push({ kind: 'missing', missing: m, orderPos: m.position });
+                }
+
+                return rows.map((row, renderIdx) => {
+                  if (row.kind === 'missing') {
+                    return (
+                      <div
+                        key={`missing-${row.missing.originalTrackId}-${renderIdx}`}
+                        aria-disabled="true"
+                        className="flex h-[64px] items-center gap-3 rounded-xl border border-dashed border-[var(--nox-border)] bg-[var(--nox-surface)]/45 px-3 opacity-65"
+                      >
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-black/40 text-[10px] font-mono text-[var(--nox-text-muted)]">
+                          OFF
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-[var(--nox-text-secondary)]">
+                            {row.missing.title}
+                          </p>
+                          <p className="truncate text-xs text-[var(--nox-text-muted)]">
+                            {row.missing.artist} · Missing offline file
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-[var(--nox-border)] px-2 py-0.5 text-[10px] font-medium text-[var(--nox-text-muted)]">
+                          Missing offline file
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  const { track, playIdx } = row;
+                  const rowKey = `${activePlaylist.id}-${track.id}-${playIdx}`;
+                  return (
+                    <div key={rowKey} className="h-[64px]">
+                      <TrackRow
+                        track={track}
+                        index={playIdx}
+                        rowKey={rowKey}
+                        isActive={track.id === player.currentTrackId}
+                        isPlaying={isPlaying}
+                        showIndex
+                        menuOpen={openMenuKey === rowKey}
+                        onToggleMenu={setOpenMenuKey}
+                        canMoveUp={playIdx > 0}
+                        canMoveDown={playIdx < playlistTracks.length - 1}
+                        actions={{
+                          onPlay: () =>
+                            void engine.playQueue(
+                              playlistTracks.map((t) => t.id),
+                              playIdx,
+                              {
+                                type: 'playlist',
+                                id: activePlaylist.id,
+                                label: activePlaylist.name,
+                              },
+                            ),
+                          onToggleFavorite: (t) => {
+                            void toggleTrackFavorite(t.id).then((next) => {
+                              if (next !== null) {
+                                engine.refreshCurrentTrack({ ...t, isFavorite: next });
+                              }
+                            });
+                          },
+                          onPlayNext: (t) => {
+                            engine.enqueueNext(t.id);
+                            onNotify(`Queued "${t.title}" to play next`);
+                          },
+                          onAddToQueue: (t) => {
+                            engine.enqueueEnd(t.id);
+                            onNotify(`Added "${t.title}" to queue`);
+                          },
+                          onAddToPlaylist,
+                          onMoveUp: () =>
+                            void reorderPlaylistTracks(activePlaylist.id, playIdx, playIdx - 1),
+                          onMoveDown: () =>
+                            void reorderPlaylistTracks(activePlaylist.id, playIdx, playIdx + 1),
+                          onRemoveFromPlaylist: () =>
+                            void removeTrackFromPlaylist(activePlaylist.id, track.id).then(() =>
+                              onNotify(`Removed "${track.title}" from ${activePlaylist.name}`),
+                            ),
+                          onDelete: onRequestDeleteTrack,
+                        }}
+                      />
+                    </div>
+                  );
+                });
+              })()}
             </div>
           )}
         </div>
@@ -428,6 +491,9 @@ export function PlaylistsView({
               </p>
               <p className="text-xs text-[var(--nox-text-secondary)] tabular-nums">
                 {pluralize(p.trackCount, 'track')}
+                {p.missingTracks && p.missingTracks.length > 0
+                  ? ` · ${p.missingTracks.length} missing`
+                  : ''}
                 {p.totalDuration > 0 ? ` · ${formatDuration(p.totalDuration)}` : ''}
               </p>
             </button>

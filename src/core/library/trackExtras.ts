@@ -146,3 +146,80 @@ export function setTrackLyrics(trackId: string, lyrics: string): void {
 export function clearTrackLyrics(trackId: string): void {
   patchTrackExtras(trackId, { lyrics: undefined });
 }
+
+/**
+ * Deletes extras strictly for the provided track IDs (e.g., demo track cleanup).
+ * Never alters any other track's extras.
+ */
+export function deleteTrackExtrasForIds(trackIds: readonly string[]): void {
+  if (trackIds.length === 0) return;
+  const map = { ...readMap() };
+  let changed = false;
+  for (const id of trackIds) {
+    if (id in map) {
+      delete map[id];
+      changed = true;
+    }
+  }
+  if (changed) {
+    writeMap(map);
+  }
+}
+
+/**
+ * Idempotently merges allowlisted TrackExtras entries during backup restore.
+ * Existing local non-empty lyrics and drop bookmarks are preserved if already set;
+ * mood tags are deduplicated via set union.
+ */
+export function mergeTrackExtrasMap(incoming: Record<string, TrackExtras>): void {
+  const validMoods = new Set<string>(MOOD_TAGS);
+  const map = { ...readMap() };
+  let changed = false;
+
+  for (const [trackId, entry] of Object.entries(incoming)) {
+    if (!trackId || !entry || typeof entry !== 'object') continue;
+    const current = map[trackId] ?? {};
+    const next: TrackExtras = { ...current };
+
+    if (
+      next.dropTimeSec === undefined &&
+      typeof entry.dropTimeSec === 'number' &&
+      Number.isFinite(entry.dropTimeSec) &&
+      entry.dropTimeSec >= 0
+    ) {
+      next.dropTimeSec = entry.dropTimeSec;
+      changed = true;
+    }
+
+    if (Array.isArray(entry.moods) && entry.moods.length > 0) {
+      const mergedMoods = new Set<MoodTag>(current.moods ?? []);
+      const prevLen = mergedMoods.size;
+      for (const m of entry.moods) {
+        if (typeof m === 'string' && validMoods.has(m)) {
+          mergedMoods.add(m as MoodTag);
+        }
+      }
+      if (mergedMoods.size !== prevLen) {
+        next.moods = Array.from(mergedMoods);
+        changed = true;
+      }
+    }
+
+    if (
+      (!next.lyrics || !next.lyrics.trim()) &&
+      typeof entry.lyrics === 'string' &&
+      entry.lyrics.trim()
+    ) {
+      next.lyrics = entry.lyrics.trim();
+      changed = true;
+    }
+
+    if (Object.keys(next).length > 0) {
+      map[trackId] = next;
+    }
+  }
+
+  if (changed) {
+    writeMap(map);
+  }
+}
