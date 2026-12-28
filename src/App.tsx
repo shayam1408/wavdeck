@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Disc3,
   Home,
   Library,
   ListMusic,
@@ -33,6 +32,7 @@ import type { NavSection, Track } from './types/domain';
 import { ArtworkImage } from './components/common/ArtworkImage';
 import { ConfirmDialog } from './components/common/ConfirmDialog';
 import { ReplayStatsSheet } from './components/common/ReplayStatsSheet';
+import { WavdeckLogo } from './components/common/WavdeckLogo';
 import { AudioLabModal } from './components/player/AudioLabModal';
 import { GymModeOverlay } from './components/player/GymModeOverlay';
 import { RadioModal } from './components/player/RadioModal';
@@ -354,9 +354,7 @@ export function App() {
           }`}
         >
           <div className="flex items-center gap-2.5 px-2 pb-5 pt-1">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--nox-accent-soft)] text-[var(--nox-accent)]">
-              <Disc3 size={18} />
-            </div>
+            <WavdeckLogo size={26} animated={isPlaying} />
             <p
               className={`text-sm font-bold tracking-widest uppercase text-[var(--nox-text-primary)] ${
                 theme === 'vinyl'

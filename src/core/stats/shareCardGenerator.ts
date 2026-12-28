@@ -129,18 +129,37 @@ export async function generateReplayShareCard(
   const contentW = width - pad * 2;
   let y = format === 'story' ? 116 : 74;
 
-  // Brand + waveform mini mark
-  ctx.fillStyle = p.accent;
-  const barX = pad;
-  const barH = [28, 18, 34, 18, 28];
-  const barOffsetY = [8, 22, 10, 22, 8];
-  for (let i = 0; i < 5; i++) {
-    drawRoundedRect(ctx, barX + i * 11, y + barOffsetY[i]!, 6, barH[i]!, 3);
+  // Exact 7-bar Stealth Waveform "W" brand mark + wordmark
+  const logoSize = 48;
+  const logoScale = logoSize / 608;
+  const logoGrad = ctx.createLinearGradient(pad, y, pad, y + logoSize);
+  logoGrad.addColorStop(0, '#FFFFFF');
+  logoGrad.addColorStop(0.5, '#F2F6FC');
+  logoGrad.addColorStop(1, '#DCE6F5');
+  ctx.fillStyle = logoGrad;
+  const wBars: [number, number, number, number, number][] = [
+    [0, 48, 62, 348, 31],
+    [91, 186, 62, 314, 31],
+    [182, 302, 62, 258, 31],
+    [273, 162, 62, 278, 31],
+    [364, 302, 62, 258, 31],
+    [455, 186, 62, 314, 31],
+    [546, 48, 62, 348, 31],
+  ];
+  for (const [bx, by, bw, bh, br] of wBars) {
+    drawRoundedRect(
+      ctx,
+      pad + bx * logoScale,
+      y + by * logoScale,
+      bw * logoScale,
+      bh * logoScale,
+      br * logoScale,
+    );
     ctx.fill();
   }
   ctx.fillStyle = p.text;
   ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText('WAVDECK', pad + 72, y + 36);
+  ctx.fillText('WAVDECK', pad + logoSize + 18, y + 36);
 
   ctx.fillStyle = p.accent;
   ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';

@@ -581,3 +581,53 @@ html.ios-standalone .wavdeck-app-shell {
   background-color: #000000;
   pointer-events: none;
 }
+
+/* Reusable Stealth Waveform "W" gentle equalizer bar pulse (respects reduced motion) */
+@keyframes wavdeck-w-pulse-a {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.82); }
+}
+@keyframes wavdeck-w-pulse-b {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.76); }
+}
+@keyframes wavdeck-w-pulse-c {
+  0%, 100% { transform: scaleY(1); }
+  55% { transform: scaleY(1.14); }
+}
+
+.wavdeck-logo-bar {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transform: scaleY(1);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wavdeck-logo-animated .wavdeck-logo-bar-1 {
+  animation: wavdeck-w-pulse-a 1.25s ease-in-out infinite;
+}
+.wavdeck-logo-animated .wavdeck-logo-bar-2 {
+  animation: wavdeck-w-pulse-b 0.98s ease-in-out infinite -0.18s;
+}
+.wavdeck-logo-animated .wavdeck-logo-bar-3 {
+  animation: wavdeck-w-pulse-c 1.12s ease-in-out infinite -0.34s;
+}
+.wavdeck-logo-animated .wavdeck-logo-bar-4 {
+  animation: wavdeck-w-pulse-a 0.92s ease-in-out infinite -0.52s;
+}
+.wavdeck-logo-animated .wavdeck-logo-bar-5 {
+  animation: wavdeck-w-pulse-c 1.18s ease-in-out infinite -0.26s;
+}
+.wavdeck-logo-animated .wavdeck-logo-bar-6 {
+  animation: wavdeck-w-pulse-b 1.05s ease-in-out infinite -0.41s;
+}
+.wavdeck-logo-animated .wavdeck-logo-bar-7 {
+  animation: wavdeck-w-pulse-a 1.28s ease-in-out infinite -0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wavdeck-logo-animated .wavdeck-logo-bar {
+    animation: none !important;
+    transform: scaleY(1) !important;
+  }
+}

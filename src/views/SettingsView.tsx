@@ -63,6 +63,7 @@ import type {
 } from '../types/domain';
 import { formatBytes, formatRelativeTime, pluralize } from '../utils/format';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { WavdeckLogo } from '../components/common/WavdeckLogo';
 import { SyncModal } from '../components/sync/SyncModal';
 
 const TEST_TRACK_ARTISTS = new Set(['Wavdeck Test Lab', 'NOX Test Lab']);
@@ -270,12 +271,16 @@ export function SettingsView({
     <div className="mx-auto max-w-4xl space-y-5 px-4 pb-12 pt-3 sm:px-6">
       <div className="safe-top-scrim sticky top-0 z-20 -mx-4 px-4 pb-2.5 pt-2 sm:-mx-6 sm:px-6">
         <div className="flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="nox-editorial-serif text-[28px] font-bold leading-tight tracking-tight text-[var(--nox-text-primary)]">
               Settings
             </h1>
-            <p className="mt-0.5 text-xs text-[var(--nox-text-secondary)]">
-              Customize your player, sync music, and check offline storage.
+            <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-[var(--nox-text-secondary)]">
+              <WavdeckLogo size={14} animated={player.status === 'playing' || player.status === 'loading'} />
+              <span className="font-semibold text-[var(--nox-text-primary)]">Wavdeck</span>
+              <span className="font-mono text-[10px] text-[var(--nox-text-muted)]">v1.0</span>
+              <span aria-hidden="true">·</span>
+              <span>Offline-first audio player</span>
             </p>
           </div>
           <span

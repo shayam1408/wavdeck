@@ -23,6 +23,7 @@ import type { NavSection, Track } from '../types/domain';
 import { formatDuration, pluralize } from '../utils/format';
 import { ArtworkImage } from '../components/common/ArtworkImage';
 import { EqualizerBars } from '../components/common/EqualizerBars';
+import { WavdeckLogo } from '../components/common/WavdeckLogo';
 
 type SpotifyFilter = 'all' | 'music' | 'playlists' | 'stations';
 
@@ -173,8 +174,8 @@ export function HomeView({
   if (tracks.length === 0) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-20 text-center">
-        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--nox-accent-soft)] text-[var(--nox-accent)]">
-          <Disc3 size={32} strokeWidth={1.6} />
+        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--nox-surface)] border border-[var(--nox-border)]">
+          <WavdeckLogo size={38} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--nox-text-primary)]">
           Your music, offline.
@@ -230,11 +231,11 @@ export function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('settings')}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nox-surface-tile)] text-xs font-bold text-white hover:bg-[var(--nox-surface-hover)]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nox-surface-tile)] text-white hover:bg-[var(--nox-surface-hover)]"
               aria-label="Open Settings"
               title="Settings"
             >
-              W
+              <WavdeckLogo size={16} animated={isPlaying} />
             </button>
             {([
               ['all', 'All'],

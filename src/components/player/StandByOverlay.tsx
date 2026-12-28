@@ -4,6 +4,7 @@ import { getAudioEngine } from '../../core/audio/audioEngine';
 import { usePlayerSnapshot } from '../../hooks/usePlayer';
 import { useTheme } from '../../hooks/useTheme';
 import { ArtworkImage } from '../common/ArtworkImage';
+import { WavdeckLogo } from '../common/WavdeckLogo';
 import { CassetteDeckVisual } from './CassetteDeckVisual';
 import { VinylTurntableVisual } from './VinylTurntableVisual';
 
@@ -55,9 +56,12 @@ export function StandByOverlay({ open, onClose }: StandByOverlayProps) {
       aria-label="Desk StandBy Clock Mode"
     >
       <div className="flex items-center justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
-          StandBy · OLED Desk Mode
-        </p>
+        <div className="inline-flex items-center gap-2">
+          <WavdeckLogo size={18} animated={isPlaying} />
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
+            Wavdeck · StandBy
+          </p>
+        </div>
         <button
           type="button"
           onClick={onClose}
