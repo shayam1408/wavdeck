@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Pure OLED pitch-black (#050608) to subtle deep carbon (#0E1117) radial vignette -->
+    <radialGradient id="oledCanvas" cx="50%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#0E1117"/>
+      <stop offset="56%" stop-color="#080A0E"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </radialGradient>
+
+    <!-- Subtle cool-white / ice-blue studio aura (~0.18 peak opacity, zero rainbow) -->
+    <radialGradient id="stealthAura" cx="50%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#DCEBFF" stop-opacity="0.18"/>
+      <stop offset="48%" stop-color="#C8DCF8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Razor-sharp pure white to cool titanium bar gradient -->
+    <linearGradient id="titaniumBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#F2F6FC"/>
+      <stop offset="100%" stop-color="#DCE6F5"/>
+    </linearGradient>
+
+    <!-- Subtle dark top-corner stealth rim sheen -->
+    <linearGradient id="topVignette" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.045"/>
+      <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Controlled cool-white studio bloom behind bars -->
+    <filter id="stealthBloom" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="24" result="blurWide"/>
+      <feColorMatrix in="blurWide" type="matrix"
+        values="0.86 0 0 0 0  0 0.92 0 0 0  0 0 1 0 0  0 0 0 0.24 0" result="iceGlow"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blurTight"/>
+      <feColorMatrix in="blurTight" type="matrix"
+        values="0.94 0 0 0 0  0 0.97 0 0 0  0 0 1 0 0  0 0 0 0.22 0" result="tightGlow"/>
+      <feMerge>
+        <feMergeNode in="iceGlow"/>
+        <feMergeNode in="tightGlow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed opaque OLED background -->
+  <rect width="1024" height="1024" fill="url(#oledCanvas)"/>
+  <rect width="1024" height="1024" fill="url(#stealthAura)"/>
+  <rect width="1024" height="440" fill="url(#topVignette)"/>
+
+  <!-- Ultra-subtle precision radar/acoustic reference ring -->
+  <circle cx="512" cy="512" r="372" fill="none" stroke="#DCE6F5" stroke-opacity="0.04" stroke-width="1.5"/>
+
+  <!--
+    7-bar symmetrical stealth acoustic "W" silhouette (20.3% horizontal margin: x=208..816)
+    Bar width: 62px | Gap: 29px | Rounded pill ends rx=31
+    Stepped outer spikes -> inner V valley -> sharp center crest -> inner V valley -> outer spikes
+  -->
+  <g id="emblem" filter="url(#stealthBloom)" fill="url(#titaniumBar)">
+    <!-- Left outer spike -->
+    <rect x="208" y="256" width="62" height="348" rx="31"/>
+    <!-- Left stepped descent -->
+    <rect x="299" y="394" width="62" height="314" rx="31"/>
+    <!-- Left valley bottom -->
+    <rect x="390" y="510" width="62" height="258" rx="31"/>
+    <!-- Sharp center crest -->
+    <rect x="481" y="370" width="62" height="278" rx="31"/>
+    <!-- Right valley bottom -->
+    <rect x="572" y="510" width="62" height="258" rx="31"/>
+    <!-- Right stepped ascent -->
+    <rect x="663" y="394" width="62" height="314" rx="31"/>
+    <!-- Right outer spike -->
+    <rect x="754" y="256" width="62" height="348" rx="31"/>
+  </g>
+</svg>

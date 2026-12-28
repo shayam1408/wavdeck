@@ -1,0 +1,583 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--nox-bg-base);
+    color: var(--nox-text-primary);
+    font-family:
+      -apple-system,
+      BlinkMacSystemFont,
+      'SF Pro Display',
+      'SF Pro Text',
+      'Segoe UI',
+      Roboto,
+      Helvetica,
+      Arial,
+      system-ui,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--nox-border);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nox-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Range slider styling for seek & volume controls */
+input[type='range'].nox-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+input[type='range'].nox-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type='range'].nox-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--nox-text-primary);
+  margin-top: -4px;
+  border: 2px solid var(--nox-bg-base);
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+input[type='range'].nox-range:hover::-webkit-slider-thumb,
+input[type='range'].nox-range:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+  background: var(--nox-accent);
+}
+
+input[type='range'].nox-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--nox-text-primary);
+  border: 2px solid var(--nox-bg-base);
+}
+
+/* Minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Hide scrollbars cleanly for mobile horizontal carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Surface helpers */
+.nox-surface {
+  background-color: var(--nox-surface);
+  border: 1px solid var(--nox-border);
+}
+
+.nox-card {
+  background-color: var(--nox-surface);
+  border: var(--nox-card-border-width) solid var(--nox-border);
+  border-radius: var(--nox-radius-lg);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* iOS 26 Liquid Glass capsule utility (strictly for floating chrome) */
+.liquid-glass {
+  background-color: rgba(34, 38, 48, 0.52);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 28px rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='apple'] .nox-glass-surface {
+  -webkit-backdrop-filter: var(--nox-backdrop-filter);
+  backdrop-filter: var(--nox-backdrop-filter);
+}
+
+[data-theme='apple'] .nox-apple-art-shadow {
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
+/* Wayne Tactical HUD, Analog Vinyl & Hi-Res Cassette monospace typography */
+[data-theme='batman'] .nox-meta-mono,
+[data-theme='vinyl'] .nox-meta-mono,
+[data-theme='cassette'] .nox-meta-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wayne Tactical HUD carbon micro-dot grid & corner bracket reticles */
+.wayne-carbon-grid {
+  background-image: radial-gradient(rgba(226, 232, 240, 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.wayne-reticle {
+  position: relative;
+}
+.wayne-reticle::before,
+.wayne-reticle::after,
+.wayne-reticle > .wayne-reticle-bl,
+.wayne-reticle > .wayne-reticle-br {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(226, 232, 240, 0.34);
+  z-index: 20;
+}
+.wayne-reticle::before {
+  top: -6px;
+  left: -6px;
+  border-top: 1px solid rgba(226, 232, 240, 0.36);
+  border-left: 1px solid rgba(226, 232, 240, 0.36);
+}
+.wayne-reticle::after {
+  top: -6px;
+  right: -6px;
+  border-top: 1px solid rgba(226, 232, 240, 0.36);
+  border-right: 1px solid rgba(226, 232, 240, 0.36);
+}
+.wayne-reticle > .wayne-reticle-bl {
+  bottom: -6px;
+  left: -6px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.36);
+  border-left: 1px solid rgba(226, 232, 240, 0.36);
+}
+.wayne-reticle > .wayne-reticle-br {
+  bottom: -6px;
+  right: -6px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.36);
+  border-right: 1px solid rgba(226, 232, 240, 0.36);
+}
+
+@keyframes wavdeck-hud-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.85); }
+}
+.wayne-pulse {
+  animation: wavdeck-hud-pulse 1.8s ease-in-out infinite;
+}
+
+/* Cassette dual reel spin (pure rotate + fill-box center origin for SVG safety) */
+@keyframes wavdeck-reel-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.nox-reel-spin {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: wavdeck-reel-spin 4.2s linear infinite;
+  animation-play-state: paused;
+}
+.nox-reel-spin.is-spinning {
+  animation-play-state: running;
+}
+
+/* Analog Vinyl mechanical tonearm */
+.nox-tonearm-pivot {
+  transform-origin: 76px 34px;
+  transform: rotate(0deg);
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+.nox-tonearm-pivot.is-engaged {
+  transform: rotate(24deg);
+}
+
+/* Analog Vinyl editorial italic serif display headings & tactile record groove spin */
+[data-theme='vinyl'] .nox-editorial-serif {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+[data-theme='vinyl'] .nox-track-title {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+@keyframes wavdeck-vinyl-spin {
+  from { transform: rotate(0deg) translate3d(0, 0, 0); }
+  to { transform: rotate(360deg) translate3d(0, 0, 0); }
+}
+
+.nox-vinyl-disc {
+  background:
+    radial-gradient(circle at center, rgba(229, 169, 82, 0.25) 0%, transparent 32%),
+    repeating-radial-gradient(
+      circle at center,
+      #141312 0px,
+      #141312 2.5px,
+      #1e1c1a 3.2px,
+      #11100f 4.2px
+    );
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.08),
+    inset 0 0 28px rgba(0, 0, 0, 0.72),
+    0 24px 60px rgba(0, 0, 0, 0.7);
+  animation: wavdeck-vinyl-spin 16s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.nox-vinyl-disc.is-spinning {
+  animation-play-state: running;
+}
+
+.nox-vinyl-sheen {
+  background: conic-gradient(
+    from 125deg,
+    transparent 0deg,
+    rgba(255, 248, 232, 0.14) 26deg,
+    transparent 62deg,
+    transparent 180deg,
+    rgba(255, 248, 232, 0.11) 208deg,
+    transparent 246deg,
+    transparent 360deg
+  );
+}
+
+.nox-vinyl-mini-spin {
+  animation: wavdeck-vinyl-spin 12s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.nox-vinyl-mini-spin.is-spinning {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nox-vinyl-disc,
+  .nox-vinyl-mini-spin,
+  .nox-reel-spin,
+  .wayne-pulse {
+    animation: none !important;
+  }
+  .nox-tonearm-pivot {
+    transition: none !important;
+  }
+}
+
+/* Global fixed safe-area top shield so scrolled content NEVER collides with iOS clock/notch */
+.safe-top-shield {
+  background-color: rgba(18, 18, 18, 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+[data-theme='apple'] .safe-top-shield {
+  background-color: rgba(11, 14, 20, 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+}
+[data-theme='batman'] .safe-top-shield {
+  background-color: #000000;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-theme='vinyl'] .safe-top-shield {
+  background-color: rgba(17, 16, 15, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+[data-theme='cassette'] .safe-top-shield {
+  background-color: rgba(20, 21, 23, 0.94);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+[data-theme='spotify'] .nox-track-title {
+  font-weight: 600;
+}
+
+/* Fluid 5-bar micro-waveform equalizer (GPU transform: scaleY, ZERO Web Audio API) */
+@keyframes wavdeck-wave-1 {
+  0%, 100% { transform: scaleY(0.24); }
+  28% { transform: scaleY(0.92); }
+  62% { transform: scaleY(0.45); }
+}
+@keyframes wavdeck-wave-2 {
+  0%, 100% { transform: scaleY(0.76); }
+  36% { transform: scaleY(0.22); }
+  74% { transform: scaleY(1); }
+}
+@keyframes wavdeck-wave-3 {
+  0%, 100% { transform: scaleY(0.38); }
+  42% { transform: scaleY(0.98); }
+  78% { transform: scaleY(0.3); }
+}
+@keyframes wavdeck-wave-4 {
+  0%, 100% { transform: scaleY(0.84); }
+  32% { transform: scaleY(0.3); }
+  68% { transform: scaleY(0.9); }
+}
+@keyframes wavdeck-wave-5 {
+  0%, 100% { transform: scaleY(0.3); }
+  48% { transform: scaleY(0.78); }
+  82% { transform: scaleY(0.22); }
+}
+
+.nox-eq-bar {
+  transform-origin: bottom center;
+  transform: scaleY(0.18);
+  will-change: transform;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.nox-eq-playing .nox-eq-bar-1 {
+  animation: wavdeck-wave-1 1.08s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.nox-eq-playing .nox-eq-bar-2 {
+  animation: wavdeck-wave-2 0.87s cubic-bezier(0.37, 0, 0.63, 1) infinite -0.22s;
+}
+.nox-eq-playing .nox-eq-bar-3 {
+  animation: wavdeck-wave-3 1.19s cubic-bezier(0.42, 0, 0.58, 1) infinite -0.41s;
+}
+.nox-eq-playing .nox-eq-bar-4 {
+  animation: wavdeck-wave-4 0.94s cubic-bezier(0.4, 0, 0.2, 1) infinite -0.15s;
+}
+.nox-eq-playing .nox-eq-bar-5 {
+  animation: wavdeck-wave-5 1.13s cubic-bezier(0.34, 0.06, 0.66, 0.94) infinite -0.58s;
+}
+
+.nox-eq-paused .nox-eq-bar {
+  animation: none;
+  transform: scaleY(0.18);
+  opacity: 0.6;
+}
+
+/* Living slow-drifting album-art mesh gradient for Apple Music Now Playing */
+@keyframes wavdeck-mesh-drift-a {
+  0%, 100% { transform: translate3d(-4%, -3%, 0) scale(1.28) rotate(0deg); }
+  50% { transform: translate3d(5%, 4%, 0) scale(1.36) rotate(8deg); }
+}
+@keyframes wavdeck-mesh-drift-b {
+  0%, 100% { transform: translate3d(4%, 5%, 0) scale(1.32) rotate(0deg); }
+  50% { transform: translate3d(-5%, -4%, 0) scale(1.24) rotate(-6deg); }
+}
+
+.nox-mesh-a {
+  animation: wavdeck-mesh-drift-a 18s ease-in-out infinite;
+  will-change: transform;
+}
+.nox-mesh-b {
+  animation: wavdeck-mesh-drift-b 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Subtle breathing ambient halo behind Now Playing artwork while playing */
+@keyframes wavdeck-halo-breathe {
+  0%, 100% { opacity: 0.34; transform: scale(0.96); }
+  50% { opacity: 0.56; transform: scale(1.04); }
+}
+
+.nox-artwork-halo {
+  animation: wavdeck-halo-breathe 4.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nox-eq-playing .nox-eq-bar {
+    animation: none;
+    transform: scaleY(0.62);
+  }
+  .nox-mesh-a,
+  .nox-mesh-b,
+  .nox-artwork-halo {
+    animation: none !important;
+  }
+}
+
+/* Safe-area sticky header fade mask so scrolled content never collides behind iPhone clock */
+.safe-top-scrim {
+  background: linear-gradient(
+    to bottom,
+    var(--nox-bg-base) 0%,
+    var(--nox-bg-base) 74%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+[data-theme='apple'] .safe-top-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 14, 20, 0.88) 0%,
+    rgba(11, 14, 20, 0.72) 72%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+}
+[data-theme='vinyl'] .safe-top-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(17, 16, 15, 0.96) 0%,
+    rgba(17, 16, 15, 0.86) 72%,
+    transparent 100%
+  );
+}
+[data-theme='batman'] .safe-top-scrim {
+  background: linear-gradient(
+    to bottom,
+    #000000 0%,
+    rgba(0, 0, 0, 0.94) 76%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='cassette'] .safe-top-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 21, 23, 0.96) 0%,
+    rgba(20, 21, 23, 0.88) 74%,
+    transparent 100%
+  );
+}
+
+/* Safari-safe frosted glass helper */
+.safari-blur-md {
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.safari-blur-xl {
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* ==========================================================================
+ * iOS Standalone PWA Bottom "Chin Gap" Fix
+ * Forces true physical viewport height (`100vh`) under standalone mode instead
+ * of shrinking `100%` / `100dvh` above the iPhone home indicator.
+ * ======================================================================== */
+@media (display-mode: standalone) {
+  html,
+  body {
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #root,
+  .wavdeck-app-shell {
+    height: 100vh;
+    min-height: 100vh;
+  }
+}
+
+html.ios-standalone,
+html.ios-standalone body {
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+html.ios-standalone #root,
+html.ios-standalone .wavdeck-app-shell {
+  height: 100vh;
+  min-height: 100vh;
+}
+
+/* Mobile bottom dock anchors seated tightly on iPhone home indicator */
+.mobile-dock-flush {
+  bottom: 0;
+  padding-bottom: max(2px, env(safe-area-inset-bottom, 0px));
+}
+
+.mobile-dock-float {
+  bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) * 0.35));
+}
+
+/* Solid bottom bleed apron under Spotify flush bar so rubber-band scroll never exposes #121212 */
+.spotify-nav-bleed::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 72px;
+  background-color: #000000;
+  pointer-events: none;
+}

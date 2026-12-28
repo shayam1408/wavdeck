@@ -1,0 +1,247 @@
+/* Wavdeck 5-Skin Design Tokens
+ * Skins: `spotify` (default), `apple` (iOS 26 Liquid Glass), `batman` (Wayne Tactical HUD),
+ * `vinyl` (Analog Turntable v2), `cassette` (Hi-Res Cassette Deck)
+ */
+
+:root,
+[data-theme='spotify'] {
+  color-scheme: dark;
+
+  --nox-bg-base: #121212;
+  --nox-bg-elevated: #181818;
+  --nox-surface: #1e1e1e;
+  --nox-surface-tile: #282828;
+  --nox-surface-hover: #2a2a2a;
+  --nox-surface-active: #333333;
+  --nox-surface-player: #121212;
+  --nox-overlay: rgba(0, 0, 0, 0.78);
+
+  --nox-border: rgba(255, 255, 255, 0.08);
+  --nox-border-subtle: rgba(255, 255, 255, 0.04);
+  --nox-border-strong: rgba(255, 255, 255, 0.16);
+
+  --nox-text-primary: #ffffff;
+  --nox-text-secondary: #b3b3b3;
+  --nox-text-muted: #7a7a7a;
+  --nox-text-on-accent: #000000;
+
+  --nox-accent: #1db954;
+  --nox-accent-hover: #1ed760;
+  --nox-accent-soft: rgba(29, 185, 84, 0.16);
+  --nox-accent-border: rgba(29, 185, 84, 0.42);
+
+  --nox-success: #1db954;
+  --nox-success-soft: rgba(29, 185, 84, 0.14);
+  --nox-warning: #f59e0b;
+  --nox-warning-soft: rgba(245, 158, 11, 0.14);
+  --nox-danger: #ef4444;
+  --nox-danger-soft: rgba(239, 68, 68, 0.14);
+
+  --nox-backdrop-filter: none;
+  --nox-card-border-width: 0px;
+
+  --nox-sidebar-width: 248px;
+  --nox-right-pane-width: 310px;
+  --nox-player-bar-height: 78px;
+  --nox-mobile-tab-height: 50px;
+  --nox-mini-player-height: 54px;
+  --nox-safe-top: env(safe-area-inset-top, 0px);
+  --nox-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nox-safe-left: env(safe-area-inset-left, 0px);
+  --nox-safe-right: env(safe-area-inset-right, 0px);
+
+  --nox-radius-sm: 6px;
+  --nox-radius-md: 8px;
+  --nox-radius-lg: 12px;
+  --nox-radius-xl: 16px;
+}
+
+/* Apple Music 1:1 — iOS 26 Liquid Glass aesthetic */
+[data-theme='apple'] {
+  color-scheme: dark;
+
+  --nox-bg-base: #0b0e14;
+  --nox-bg-elevated: rgba(28, 32, 42, 0.68);
+  --nox-surface: rgba(255, 255, 255, 0.065);
+  --nox-surface-tile: rgba(255, 255, 255, 0.09);
+  --nox-surface-hover: rgba(255, 255, 255, 0.12);
+  --nox-surface-active: rgba(255, 255, 255, 0.17);
+  --nox-surface-player: rgba(26, 29, 38, 0.64);
+  --nox-overlay: rgba(6, 8, 12, 0.62);
+
+  --nox-border: rgba(255, 255, 255, 0.12);
+  --nox-border-subtle: rgba(255, 255, 255, 0.07);
+  --nox-border-strong: rgba(255, 255, 255, 0.22);
+
+  --nox-text-primary: #f8f9fc;
+  --nox-text-secondary: rgba(235, 240, 250, 0.7);
+  --nox-text-muted: rgba(215, 222, 236, 0.48);
+  --nox-text-on-accent: #ffffff;
+
+  --nox-accent: #fa243c;
+  --nox-accent-hover: #ff3b52;
+  --nox-accent-soft: rgba(250, 36, 60, 0.16);
+  --nox-accent-border: rgba(250, 36, 60, 0.42);
+
+  --nox-success: #34d399;
+  --nox-success-soft: rgba(52, 211, 153, 0.16);
+  --nox-warning: #fbbf24;
+  --nox-warning-soft: rgba(251, 191, 36, 0.16);
+  --nox-danger: #ff453a;
+  --nox-danger-soft: rgba(255, 69, 58, 0.16);
+
+  --nox-backdrop-filter: blur(28px) saturate(195%);
+  --nox-card-border-width: 0px;
+}
+
+/* Batman / Stealth OLED 1:1 — ultra-minimal true black */
+[data-theme='batman'] {
+  color-scheme: dark;
+
+  --nox-bg-base: #000000;
+  --nox-bg-elevated: #060607;
+  --nox-surface: #0b0b0d;
+  --nox-surface-tile: #0f0f12;
+  --nox-surface-hover: #141418;
+  --nox-surface-active: #1a1a20;
+  --nox-surface-player: #070708;
+  --nox-overlay: rgba(0, 0, 0, 0.9);
+
+  --nox-border: rgba(255, 255, 255, 0.08);
+  --nox-border-subtle: rgba(255, 255, 255, 0.055);
+  --nox-border-strong: rgba(255, 255, 255, 0.18);
+
+  --nox-text-primary: #f4f4f5;
+  --nox-text-secondary: #9ca3af;
+  --nox-text-muted: #5b606b;
+  --nox-text-on-accent: #000000;
+
+  --nox-accent: #e5e7eb;
+  --nox-accent-hover: #ffffff;
+  --nox-accent-soft: rgba(255, 255, 255, 0.1);
+  --nox-accent-border: rgba(255, 255, 255, 0.28);
+
+  --nox-success: #d4d4d8;
+  --nox-success-soft: rgba(255, 255, 255, 0.1);
+  --nox-warning: #d4d4d8;
+  --nox-warning-soft: rgba(255, 255, 255, 0.1);
+  --nox-danger: #f87171;
+  --nox-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --nox-backdrop-filter: none;
+  --nox-card-border-width: 0px;
+}
+
+/* Hi-Res Cassette Deck — anodized gunmetal & signal orange (Walkman / TE craft) */
+[data-theme='cassette'] {
+  color-scheme: dark;
+
+  --nox-bg-base: #141517;
+  --nox-bg-elevated: #1b1d20;
+  --nox-surface: #1d1f23;
+  --nox-surface-tile: #25282e;
+  --nox-surface-hover: #2a2e35;
+  --nox-surface-active: #32363e;
+  --nox-surface-player: #17191c;
+  --nox-overlay: rgba(10, 11, 13, 0.85);
+
+  --nox-border: rgba(244, 242, 236, 0.09);
+  --nox-border-subtle: rgba(244, 242, 236, 0.05);
+  --nox-border-strong: rgba(244, 242, 236, 0.18);
+
+  --nox-text-primary: #f4f2ec;
+  --nox-text-secondary: #a8a69e;
+  --nox-text-muted: #6f7072;
+  --nox-text-on-accent: #111214;
+
+  --nox-accent: #ff5a1f;
+  --nox-accent-hover: #ff7340;
+  --nox-accent-soft: rgba(255, 90, 31, 0.15);
+  --nox-accent-border: rgba(255, 90, 31, 0.45);
+
+  --nox-success: #5cd6a0;
+  --nox-success-soft: rgba(92, 214, 160, 0.14);
+  --nox-warning: #ffaa33;
+  --nox-warning-soft: rgba(255, 170, 51, 0.14);
+  --nox-danger: #ff4e42;
+  --nox-danger-soft: rgba(255, 78, 66, 0.14);
+
+  --nox-backdrop-filter: none;
+  --nox-card-border-width: 0px;
+}
+
+/* Analog Vinyl Deck — warm matte charcoal & brushed brass */
+[data-theme='vinyl'] {
+  color-scheme: dark;
+
+  --nox-bg-base: #11100f;
+  --nox-bg-elevated: #171513;
+  --nox-surface: #1c1a17;
+  --nox-surface-tile: #24211d;
+  --nox-surface-hover: #292520;
+  --nox-surface-active: #322d26;
+  --nox-surface-player: #141210;
+  --nox-overlay: rgba(12, 11, 10, 0.84);
+
+  --nox-border: rgba(229, 169, 82, 0.14);
+  --nox-border-subtle: rgba(255, 245, 230, 0.06);
+  --nox-border-strong: rgba(229, 169, 82, 0.3);
+
+  --nox-text-primary: #f6f1e9;
+  --nox-text-secondary: #b9ad9b;
+  --nox-text-muted: #7f7465;
+  --nox-text-on-accent: #141210;
+
+  --nox-accent: #e5a952;
+  --nox-accent-hover: #f0ba69;
+  --nox-accent-soft: rgba(229, 169, 82, 0.14);
+  --nox-accent-border: rgba(229, 169, 82, 0.42);
+
+  --nox-success: #79c496;
+  --nox-success-soft: rgba(121, 196, 150, 0.14);
+  --nox-warning: #e5a952;
+  --nox-warning-soft: rgba(229, 169, 82, 0.14);
+  --nox-danger: #ef6f6c;
+  --nox-danger-soft: rgba(239, 111, 108, 0.14);
+
+  --nox-backdrop-filter: none;
+  --nox-card-border-width: 0px;
+}
+
+/* Hi-Res Cassette Deck — anodized gunmetal & signal orange (Walkman / TE craft) */
+[data-theme='cassette'] {
+  color-scheme: dark;
+
+  --nox-bg-base: #141517;
+  --nox-bg-elevated: #1b1d20;
+  --nox-surface: #1d1f23;
+  --nox-surface-tile: #25282e;
+  --nox-surface-hover: #2a2e35;
+  --nox-surface-active: #32363e;
+  --nox-surface-player: #17191c;
+  --nox-overlay: rgba(10, 11, 13, 0.85);
+
+  --nox-border: rgba(244, 242, 236, 0.09);
+  --nox-border-subtle: rgba(244, 242, 236, 0.05);
+  --nox-border-strong: rgba(244, 242, 236, 0.18);
+
+  --nox-text-primary: #f4f2ec;
+  --nox-text-secondary: #a8a69e;
+  --nox-text-muted: #6f7072;
+  --nox-text-on-accent: #111214;
+
+  --nox-accent: #ff5a1f;
+  --nox-accent-hover: #ff7340;
+  --nox-accent-soft: rgba(255, 90, 31, 0.15);
+  --nox-accent-border: rgba(255, 90, 31, 0.45);
+
+  --nox-success: #5cd6a0;
+  --nox-success-soft: rgba(92, 214, 160, 0.14);
+  --nox-warning: #ffaa33;
+  --nox-warning-soft: rgba(255, 170, 51, 0.14);
+  --nox-danger: #ff4e42;
+  --nox-danger-soft: rgba(255, 78, 66, 0.14);
+
+  --nox-backdrop-filter: none;
+  --nox-card-border-width: 0px;
+}
